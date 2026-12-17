@@ -23,13 +23,17 @@ export default function QuotePage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...payload, formType: 'quote' }),
       });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || 'Your quote request could not be sent. Please try again.');
+      if (response.status === 429) {
+        setError(true);
+        setStatus('Please wait before trying again.');
+        return;
+      }
+      if (!response.ok) throw new Error();
       setStatus('Your quote request has been sent. We’ll review the details and follow up using the contact information you provided.');
       form.reset();
     } catch (err) {
       setError(true);
-      setStatus(err instanceof Error ? err.message : 'Something went wrong. Please try again or call us directly.');
+      setStatus('Your quote request could not be sent. Please try again.');
     } finally {
       setBusy(false);
     }
