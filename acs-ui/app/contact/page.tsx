@@ -21,12 +21,15 @@ export default function ContactPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...payload, formType: 'contact' }),
       });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || 'Your message could not be sent. Please try again.');
+      if (response.status === 429) {
+        setStatus('Please wait before trying again.');
+        return;
+      }
+      if (!response.ok) throw new Error();
       setStatus('Your message has been sent. We will follow up as soon as we can.');
       form.reset();
-    } catch (error) {
-      setStatus(error instanceof Error ? error.message : 'Something went wrong. Please try again.');
+    } catch {
+      setStatus('Your message could not be sent. Please try again.');
     } finally {
       setBusy(false);
     }

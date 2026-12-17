@@ -28,12 +28,15 @@ export default function CareersPage() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ ...payload, formType: 'application' }),
       });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || 'Application could not be submitted. Please try again.');
+      if (response.status === 429) {
+        setStatus('Please wait before trying again.');
+        return;
+      }
+      if (!response.ok) throw new Error();
       setStatus('Your application has been submitted. Our team will review it and follow up if there is a suitable next step.');
       form.reset();
     } catch (error) {
-      setStatus(error instanceof Error ? error.message : 'Something went wrong. Please try again.');
+      setStatus('Your application could not be submitted. Please try again.');
     } finally {
       setBusy(false);
     }
